@@ -12,6 +12,7 @@
             <a class="navbar-brand" href="{{ route('dashboard') }}">{{ config('app.name') }}</a>
             <div class="navbar-nav me-auto">
                 <a class="nav-link" href="{{ route('dashboard') }}">Panel</a>
+                <a class="nav-link" href="{{ route('customers.index') }}">Müşteriler</a>
                 @if (auth()->user()->isManager())
                     <a class="nav-link" href="{{ route('users.index') }}">Kullanıcılar</a>
                 @endif
@@ -25,6 +26,10 @@
     @endauth
 
     <main class="container">
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
         @yield('content')
     </main>
 </body>

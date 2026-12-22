@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RoleMiddleware;
@@ -15,6 +17,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::view('/panel', 'dashboard')->name('dashboard');
     Route::post('/cikis', [LoginController::class, 'logout'])->name('logout');
+
+    Route::resource('musteriler', CustomerController::class)
+        ->parameters(['musteriler' => 'customer'])
+        ->names('customers');
+
+    Route::post('/musteriler/{customer}/kisiler', [ContactController::class, 'store'])->name('contacts.store');
+    Route::delete('/kisiler/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
 
     Route::get('/kullanicilar', [UserController::class, 'index'])
         ->middleware(RoleMiddleware::class.':yonetici')
