@@ -18,6 +18,7 @@ class DashboardController extends Controller
             ->selectRaw('stage, COUNT(*) as adet, SUM(estimated_amount) as tutar')
             ->groupBy('stage')
             ->get()
+            ->toBase() // except() id'ye değil aşama adına baksın
             ->keyBy('stage');
 
         $open = $stages->except(Opportunity::CLOSED_STAGES);

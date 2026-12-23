@@ -163,6 +163,23 @@ class CrmTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_dashboard_totals(): void
+    {
+        $customer = $this->customer($this->sales);
+
+        foreach ([['yeni', 100], ['teklif', 250], ['kazanildi', 400], ['kaybedildi', 50]] as [$stage, $amount]) {
+            Opportunity::create([
+                'customer_id' => $customer->id, 'title' => $stage, 'stage' => $stage, 'estimated_amount' => $amount,
+            ]);
+        }
+
+        $this->actingAs($this->sales)->get(route('dashboard'))
+            ->assertViewHas('openCount', 2)
+            ->assertViewHas('openAmount', 350.0)
+            ->assertViewHas('wonThisMonth', 400.0)
+            ->assertViewHas('winRate', 50.0);
+    }
+
     public function test_all_screens_open(): void
     {
         Http::fake(['*/products' => Http::response(['data' => [['sku' => 'A', 'name' => 'Ürün', 'price' => '10.00']]])]);
