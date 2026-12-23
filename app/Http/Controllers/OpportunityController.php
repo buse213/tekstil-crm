@@ -30,9 +30,18 @@ class OpportunityController extends Controller
 
     public function store(Request $request)
     {
-        Opportunity::create($this->validated($request));
+        $opportunity = Opportunity::create($this->validated($request));
 
-        return redirect()->route('opportunities.index')->with('success', 'Fırsat eklendi.');
+        return redirect()->route('opportunities.show', $opportunity)->with('success', 'Fırsat eklendi.');
+    }
+
+    public function show(Opportunity $opportunity)
+    {
+        Gate::authorize('view', $opportunity->customer);
+
+        return view('opportunities.show', [
+            'opportunity' => $opportunity->load('samples', 'quotes'),
+        ]);
     }
 
     public function edit(Request $request, Opportunity $opportunity)
@@ -47,7 +56,7 @@ class OpportunityController extends Controller
         Gate::authorize('update', $opportunity->customer);
         $opportunity->update($this->validated($request));
 
-        return redirect()->route('opportunities.index')->with('success', 'Fırsat güncellendi.');
+        return redirect()->route('opportunities.show', $opportunity)->with('success', 'Fırsat güncellendi.');
     }
 
     // Kanban'da sürükle-bırak
@@ -65,6 +74,11 @@ class OpportunityController extends Controller
     public function destroy(Opportunity $opportunity)
     {
         Gate::authorize('delete', $opportunity->customer);
+
+        if ($opportunity->quotes()->where('status', 'onaylandi')->exists()) {
+            return back()->withErrors(['opportunity' => 'Onaylı teklifi olan fırsat silinemez.']);
+        }
+
         $opportunity->delete();
 
         return redirect()->route('opportunities.index')->with('success', 'Fırsat silindi.');

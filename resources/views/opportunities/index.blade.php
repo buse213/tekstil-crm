@@ -17,7 +17,7 @@
             @foreach ($items as $opportunity)
                 <div class="kanban-card card card-body p-2 mb-2" draggable="true" style="cursor: grab"
                      data-url="{{ route('opportunities.move', $opportunity) }}">
-                    <a href="{{ route('opportunities.edit', $opportunity) }}" draggable="false">{{ $opportunity->title }}</a>
+                    <a href="{{ route('opportunities.show', $opportunity) }}" draggable="false">{{ $opportunity->title }}</a>
                     <div class="small">{{ $opportunity->customer->company_name }}</div>
                     <div class="small fw-bold">{{ number_format((float) $opportunity->estimated_amount, 2, ',', '.') }} TL</div>
                     @if ($opportunity->expected_close_date)
