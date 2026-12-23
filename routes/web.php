@@ -3,6 +3,7 @@
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/musteriler/{customer}/kisiler', [ContactController::class, 'store'])->name('contacts.store');
     Route::delete('/kisiler/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+
+    Route::patch('/firsatlar/{opportunity}/asama', [OpportunityController::class, 'move'])->name('opportunities.move');
+    Route::resource('firsatlar', OpportunityController::class)
+        ->except('show')
+        ->parameters(['firsatlar' => 'opportunity'])
+        ->names('opportunities');
 
     Route::get('/kullanicilar', [UserController::class, 'index'])
         ->middleware(RoleMiddleware::class.':yonetici')

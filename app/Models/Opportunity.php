@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Opportunity extends Model
+{
+    public const STAGES = [
+        'yeni' => 'Yeni',
+        'gorusme' => 'Görüşme',
+        'teklif' => 'Teklif',
+        'kazanildi' => 'Kazanıldı',
+        'kaybedildi' => 'Kaybedildi',
+    ];
+
+    protected $fillable = ['customer_id', 'title', 'stage', 'estimated_amount', 'expected_close_date'];
+
+    protected $attributes = ['stage' => 'yeni', 'estimated_amount' => 0];
+
+    protected function casts(): array
+    {
+        return [
+            'customer_id' => 'integer',
+            'estimated_amount' => 'decimal:2',
+            'expected_close_date' => 'date',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // Fırsat kazanılınca aday müşteri aktif olur
+        static::saved(function (Opportunity $opportunity) {
+            if ($opportunity->stage === 'kazanildi') {
+                $opportunity->customer()->where('status', 'aday')->update(['status' => 'aktif']);
+            }
+        });
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->whereHas('customer', fn ($q) => $q->visibleTo($user));
+    }
+}

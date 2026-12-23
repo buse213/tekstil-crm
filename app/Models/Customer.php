@@ -35,6 +35,11 @@ class Customer extends Model
         return $this->hasMany(Contact::class);
     }
 
+    public function opportunities(): HasMany
+    {
+        return $this->hasMany(Opportunity::class);
+    }
+
     public function scopeVisibleTo(Builder $query, User $user): void
     {
         if (! $user->isManager()) {

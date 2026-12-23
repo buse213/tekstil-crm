@@ -6,7 +6,7 @@
     <h1 class="h3 me-auto">{{ $customer->company_name }}</h1>
     <a href="{{ route('customers.edit', $customer) }}" class="btn btn-secondary">Düzenle</a>
     @can('delete', $customer)
-        <form method="POST" action="{{ route('customers.destroy', $customer) }}" onsubmit="return confirm('Müşteri ve kişileri silinsin mi?')">
+        <form method="POST" action="{{ route('customers.destroy', $customer) }}" onsubmit="return confirm('Müşteri, kişileri ve fırsatları silinsin mi?')">
             @csrf
             @method('DELETE')
             <button class="btn btn-danger">Sil</button>
@@ -20,6 +20,27 @@
     <div>Durum: {{ \App\Models\Customer::STATUSES[$customer->status] }}</div>
     <div>Sorumlu: {{ $customer->owner->name }}</div>
 </div>
+
+<div class="d-flex justify-content-between mb-2">
+    <h2 class="h5">Fırsatlar</h2>
+    <a href="{{ route('opportunities.create', ['customer_id' => $customer->id]) }}" class="btn btn-sm btn-primary">Fırsat ekle</a>
+</div>
+<table class="table bg-white mb-4">
+    <thead>
+        <tr><th>Başlık</th><th>Aşama</th><th>Tahmini tutar</th></tr>
+    </thead>
+    <tbody>
+        @forelse ($customer->opportunities as $opportunity)
+            <tr>
+                <td><a href="{{ route('opportunities.edit', $opportunity) }}">{{ $opportunity->title }}</a></td>
+                <td>{{ \App\Models\Opportunity::STAGES[$opportunity->stage] }}</td>
+                <td>{{ number_format((float) $opportunity->estimated_amount, 2, ',', '.') }} TL</td>
+            </tr>
+        @empty
+            <tr><td colspan="3">Henüz fırsat yok.</td></tr>
+        @endforelse
+    </tbody>
+</table>
 
 <h2 class="h5">İlgili kişiler</h2>
 
