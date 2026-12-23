@@ -17,6 +17,8 @@ class Opportunity extends Model
         'kaybedildi' => 'Kaybedildi',
     ];
 
+    public const CLOSED_STAGES = ['kazanildi', 'kaybedildi'];
+
     protected $fillable = ['customer_id', 'title', 'stage', 'estimated_amount', 'expected_close_date'];
 
     protected $attributes = ['stage' => 'yeni', 'estimated_amount' => 0];
@@ -27,11 +29,19 @@ class Opportunity extends Model
             'customer_id' => 'integer',
             'estimated_amount' => 'decimal:2',
             'expected_close_date' => 'date',
+            'closed_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
+        // Kapanış tarihini aşama belirler
+        static::saving(function (Opportunity $opportunity) {
+            if ($opportunity->isDirty('stage')) {
+                $opportunity->closed_at = in_array($opportunity->stage, self::CLOSED_STAGES, true) ? now() : null;
+            }
+        });
+
         // Fırsat kazanılınca aday müşteri aktif olur
         static::saved(function (Opportunity $opportunity) {
             if ($opportunity->stage === 'kazanildi') {

@@ -40,6 +40,11 @@ class Customer extends Model
         return $this->hasMany(Opportunity::class);
     }
 
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class)->latest();
+    }
+
     public function scopeVisibleTo(Builder $query, User $user): void
     {
         if (! $user->isManager()) {

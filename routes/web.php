@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\QuoteController;
@@ -18,7 +20,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::view('/panel', 'dashboard')->name('dashboard');
+    Route::get('/panel', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/cikis', [LoginController::class, 'logout'])->name('logout');
 
     Route::resource('musteriler', CustomerController::class)
@@ -27,6 +29,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/musteriler/{customer}/kisiler', [ContactController::class, 'store'])->name('contacts.store');
     Route::delete('/kisiler/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+
+    Route::post('/musteriler/{customer}/aktiviteler', [ActivityController::class, 'store'])->name('activities.store');
+    Route::patch('/aktiviteler/{activity}/tamamla', [ActivityController::class, 'complete'])->name('activities.complete');
+    Route::delete('/aktiviteler/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
 
     Route::patch('/firsatlar/{opportunity}/asama', [OpportunityController::class, 'move'])->name('opportunities.move');
     Route::resource('firsatlar', OpportunityController::class)
