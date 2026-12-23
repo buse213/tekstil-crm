@@ -22,6 +22,13 @@
             <button class="btn btn-{{ $status === 'reddedildi' ? 'danger' : 'success' }}">{{ \App\Models\Quote::STATUSES[$status] }} yap</button>
         </form>
     @endforeach
+
+    @if ($quote->status === 'onaylandi' && ! $quote->erp_order_no)
+        <form method="POST" action="{{ route('quotes.erp', $quote) }}">
+            @csrf
+            <button class="btn btn-primary">ERP'ye gönder</button>
+        </form>
+    @endif
 </div>
 
 @if ($errors->any())
@@ -33,15 +40,19 @@
     <div>Fırsat: <a href="{{ route('opportunities.show', $quote->opportunity) }}">{{ $quote->opportunity->title }}</a></div>
     <div>Durum: {{ \App\Models\Quote::STATUSES[$quote->status] }}</div>
     <div>Geçerlilik: {{ $quote->valid_until->format('d.m.Y') }}</div>
+    @if ($quote->erp_order_no)
+        <div>ERP sipariş no: <strong>{{ $quote->erp_order_no }}</strong></div>
+    @endif
 </div>
 
 <table class="table bg-white">
     <thead>
-        <tr><th>Ürün</th><th>Miktar</th><th>Birim fiyat</th><th>Tutar</th></tr>
+        <tr><th>SKU</th><th>Ürün</th><th>Miktar</th><th>Birim fiyat</th><th>Tutar</th></tr>
     </thead>
     <tbody>
         @foreach ($quote->items as $item)
             <tr>
+                <td>{{ $item->sku ?? '-' }}</td>
                 <td>{{ $item->product }}</td>
                 <td>{{ number_format((float) $item->quantity, 2, ',', '.') }} {{ $item->unit }}</td>
                 <td>{{ number_format((float) $item->unit_price, 2, ',', '.') }}</td>
@@ -51,7 +62,7 @@
     </tbody>
     <tfoot>
         <tr>
-            <th colspan="3">Toplam (KDV hariç)</th>
+            <th colspan="4">Toplam (KDV hariç)</th>
             <th>{{ number_format((float) $quote->total, 2, ',', '.') }} {{ $quote->currency }}</th>
         </tr>
     </tfoot>

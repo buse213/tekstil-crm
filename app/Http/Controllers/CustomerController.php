@@ -69,6 +69,16 @@ class CustomerController extends Controller
     public function destroy(Customer $customer)
     {
         Gate::authorize('delete', $customer);
+
+        // Teklif silinirse ERP'deki sipariş karşılıksız kalır
+        $hasApprovedQuote = $customer->opportunities()
+            ->whereHas('quotes', fn ($query) => $query->where('status', 'onaylandi'))
+            ->exists();
+
+        if ($hasApprovedQuote) {
+            return back()->withErrors(['customer' => 'Onaylı teklifi olan müşteri silinemez. Durumunu Pasif yapabilirsin.']);
+        }
+
         $customer->delete();
 
         return redirect()->route('customers.index')->with('success', 'Müşteri silindi.');

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'erp' => [
+        'url' => env('ERP_URL', 'http://127.0.0.1:8001/api'),
+        'token' => env('ERP_TOKEN'),
+    ],
+
 ];

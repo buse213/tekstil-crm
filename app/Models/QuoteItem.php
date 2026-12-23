@@ -9,7 +9,7 @@ class QuoteItem extends Model
 {
     public const UNITS = ['metre', 'kg', 'adet'];
 
-    protected $fillable = ['product', 'quantity', 'unit', 'unit_price'];
+    protected $fillable = ['sku', 'product', 'quantity', 'unit', 'unit_price'];
 
     protected function casts(): array
     {

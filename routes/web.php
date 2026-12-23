@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/teklifler/{quote}/duzenle', [QuoteController::class, 'edit'])->name('quotes.edit');
     Route::put('/teklifler/{quote}', [QuoteController::class, 'update'])->name('quotes.update');
     Route::patch('/teklifler/{quote}/durum', [QuoteController::class, 'status'])->name('quotes.status');
+    Route::post('/teklifler/{quote}/erp', [QuoteController::class, 'sendToErp'])->name('quotes.erp');
     Route::delete('/teklifler/{quote}', [QuoteController::class, 'destroy'])->name('quotes.destroy');
 
     Route::get('/kullanicilar', [UserController::class, 'index'])

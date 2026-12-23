@@ -2,7 +2,7 @@
 @section('title', $quote->exists ? 'Teklif düzenle' : 'Yeni teklif')
 
 @php
-    $items = array_values(old('items', $quote->items->map->only(['product', 'quantity', 'unit', 'unit_price'])->all()));
+    $items = array_values(old('items', $quote->items->map->only(['sku', 'product', 'quantity', 'unit', 'unit_price'])->all()));
 @endphp
 
 @section('content')
@@ -15,6 +15,10 @@
             <div>{{ $error }}</div>
         @endforeach
     </div>
+@endif
+
+@if ($products === [])
+    <div class="alert alert-warning">ERP ürün listesi alınamadı. SKU'yu elle yazabilirsin.</div>
 @endif
 
 <form method="POST" class="card card-body"
@@ -41,7 +45,7 @@
 
     <table class="table">
         <thead>
-            <tr><th>Ürün</th><th>Miktar</th><th>Birim</th><th>Birim fiyat (KDV hariç)</th><th></th></tr>
+            <tr><th>SKU</th><th>Ürün</th><th>Miktar</th><th>Birim</th><th>Birim fiyat (KDV hariç)</th><th></th></tr>
         </thead>
         <tbody id="items"></tbody>
     </table>
@@ -52,8 +56,15 @@
     </div>
 </form>
 
+<datalist id="erp-products">
+    @foreach ($products as $product)
+        <option value="{{ $product['sku'] }}">{{ $product['name'] }}</option>
+    @endforeach
+</datalist>
+
 <template id="item-row">
     <tr>
+        <td><input data-field="sku" list="erp-products" class="form-control" aria-label="SKU" autocomplete="off"></td>
         <td><input data-field="product" class="form-control" aria-label="Ürün" required></td>
         <td><input data-field="quantity" type="number" step="0.01" min="0.01" class="form-control" aria-label="Miktar" required></td>
         <td>
@@ -72,6 +83,7 @@
     const body = document.getElementById('items');
     const template = document.getElementById('item-row');
     const existing = @json($items);
+    const products = @json($products);
     let index = 0;
 
     function addRow(data = {}) {
@@ -81,6 +93,16 @@
             const field = input.dataset.field;
             input.name = `items[${index}][${field}]`;
             if (data[field] != null) input.value = data[field];
+        });
+
+        // SKU seçilince ürün bilgisi ERP'den dolsun
+        const field = name => row.querySelector(`[data-field="${name}"]`);
+        field('sku').addEventListener('change', event => {
+            const product = products.find(item => item.sku === event.target.value);
+            if (!product) return;
+            field('product').value = product.name;
+            field('unit').value = 'adet';
+            field('unit_price').value = product.price;
         });
 
         row.querySelector('.remove-item').addEventListener('click', () => {

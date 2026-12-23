@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Opportunity;
 use App\Models\Quote;
 use App\Models\QuoteItem;
+use App\Services\ErpClient;
+use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -13,12 +15,16 @@ use Illuminate\Validation\ValidationException;
 
 class QuoteController extends Controller
 {
+    public function __construct(private ErpClient $erp)
+    {
+    }
+
     public function create(Opportunity $opportunity)
     {
         Gate::authorize('update', $opportunity->customer);
         $quote = new Quote(['valid_until' => today()->addDays(15)]);
 
-        return view('quotes.form', compact('quote', 'opportunity'));
+        return $this->form($quote, $opportunity);
     }
 
     public function store(Request $request, Opportunity $opportunity)
@@ -43,7 +49,7 @@ class QuoteController extends Controller
     {
         $this->authorizeDraft($quote);
 
-        return view('quotes.form', ['quote' => $quote, 'opportunity' => $quote->opportunity]);
+        return $this->form($quote, $quote->opportunity);
     }
 
     public function update(Request $request, Quote $quote)
@@ -86,12 +92,36 @@ class QuoteController extends Controller
         return back()->with('success', 'Teklif durumu güncellendi.');
     }
 
+    public function sendToErp(Quote $quote)
+    {
+        Gate::authorize('update', $quote->opportunity->customer);
+
+        if (! $quote->erp_order_no) {
+            try {
+                $quote->erp_order_no = $this->erp->createOrder($quote);
+            } catch (DomainException $e) {
+                return back()->withErrors(['erp' => $e->getMessage()]);
+            }
+
+            $quote->save();
+        }
+
+        return back()->with('success', "ERP siparişi: {$quote->erp_order_no}");
+    }
+
     public function destroy(Quote $quote)
     {
         $this->authorizeDraft($quote);
         $quote->delete();
 
         return redirect()->route('opportunities.show', $quote->opportunity_id)->with('success', 'Teklif silindi.');
+    }
+
+    private function form(Quote $quote, Opportunity $opportunity)
+    {
+        $products = $this->erp->products();
+
+        return view('quotes.form', compact('quote', 'opportunity', 'products'));
     }
 
     private function authorizeDraft(Quote $quote): void
@@ -106,6 +136,7 @@ class QuoteController extends Controller
             'currency' => ['required', Rule::in(Quote::CURRENCIES)],
             'valid_until' => ['required', 'date', 'after_or_equal:today'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.sku' => ['nullable', 'string', 'max:50'],
             'items.*.product' => ['required', 'string', 'max:255'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.01', 'max:999999'],
             'items.*.unit' => ['required', Rule::in(QuoteItem::UNITS)],
